@@ -1,0 +1,44 @@
+import { useState } from "react";
+import { getAuth, sendSignInLinkToEmail } from "firebase/auth";
+
+const actionCodeSettings = {
+  // URL you want to redirect back to. The domain (www.example.com) for this
+  // URL must be in the authorized domains list in the Firebase Console.
+  url: "https://localhost:5173",
+  // This must be true.
+  handleCodeInApp: true,
+};
+
+export const SignIn = () => {
+  const [email, setEmail] = useState("");
+  const auth = getAuth();
+  async function onSignIn() {
+    await sendSignInLinkToEmail(auth, email, actionCodeSettings)
+      .then(() => {
+        // The link was successfully sent. Inform the user.
+        // Save the email locally so you don't need to ask the user for it again
+        // if they open the link on the same device.
+        window.localStorage.setItem("emailForSignIn", email);
+        // ...
+        alert("email sent");
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        // ...
+        alert("email not sent");
+
+      });
+  }
+
+  return (
+    <div>
+      <input
+        type="text"
+        placeholder="email"
+        onChange={(e) => setEmail(e.target.value)}
+      ></input>
+      <button onClick={()=>onSignIn()}>Sign In</button>
+    </div>
+  );
+};
